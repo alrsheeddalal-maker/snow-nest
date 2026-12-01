@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Dalal — About Me"
+description = "A lightweight, pastel-pink personal introduction for Dalal Abdulaziz Alrasheed with eight animated sections, Kuwaiti accents, skills, education, skiing, and email contact. Entirely client-side with no backend or database."
+version = "1.0.0"
+id = "artifacts/dalal"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19273
+
+[services.development]
+run = "pnpm --filter @workspace/dalal run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dalal", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/dalal/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19273"
+BASE_PATH = "/"

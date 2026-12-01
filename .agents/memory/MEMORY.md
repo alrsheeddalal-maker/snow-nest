@@ -1,0 +1,1 @@
+- [Lightweight website scope](website-scope.md) — Keep the personal site client-only, using HTML, CSS and JavaScript without a backend or database.
