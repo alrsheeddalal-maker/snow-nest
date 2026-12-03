@@ -98,7 +98,7 @@ document.querySelectorAll('.skills li').forEach(li => {
 
 // Floating heart/sparkle on buttons
 document.addEventListener('click', e => {
-  const btn = e.target.closest('.btn, .arrow');
+  const btn = e.target.closest('.btn');
   if (!btn || reduced.matches) return;
   const r = btn.getBoundingClientRect();
   for (let k = 0; k < 2; k++) {
