@@ -39,14 +39,31 @@
     </svg>
 
     <header class="top">
-      <a class="brand" href="#hero" aria-label="Go to the top">
+      <a class="brand" href="#hero" data-go="0" aria-label="Go to the homepage">
         <svg class="brand-towers" aria-hidden="true"><use href="#towers"/></svg>
         <span>Dalal<span class="dot">.</span></span>
       </a>
       <span class="flag-pill"><svg class="flag" aria-hidden="true"><use href="#flag"/></svg><span>Kuwait</span></span>
     </header>
 
-    <main id="deck" class="deck" aria-label="About Dalal">
+    <div class="site-shell">
+      <aside class="side-menu" id="side-menu">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="section-links">
+          <span><small>EXPLORE</small><strong>My story</strong></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        <nav id="section-links" aria-label="Website sections">
+          <a href="#hero" data-section="0" aria-current="location"><span class="nav-number">01</span><span>Home</span></a>
+          <a href="#about" data-section="1"><span class="nav-number">02</span><span>About me</span></a>
+          <a href="#education" data-section="2"><span class="nav-number">03</span><span>Education</span></a>
+          <a href="#courses" data-section="3"><span class="nav-number">04</span><span>Courses</span></a>
+          <a href="#skills" data-section="4"><span class="nav-number">05</span><span>Skills</span></a>
+          <a href="#languages" data-section="5"><span class="nav-number">06</span><span>Languages</span></a>
+          <a href="#hobbies" data-section="6"><span class="nav-number">07</span><span>Hobbies</span></a>
+          <a href="#contact" data-section="7"><span class="nav-number">08</span><span>Contact</span></a>
+        </nav>
+      </aside>
+    <main id="deck" class="deck" aria-roledescription="carousel" aria-label="About Dalal">
       <!-- 1 HERO -->
       <section class="slide" id="hero" aria-label="Hello">
         <div class="card hero">
@@ -181,6 +198,7 @@
         </div>
       </section>
     </main>
+    </div>
 
     <footer class="foot">
       <svg class="foot-towers" aria-hidden="true"><use href="#towers"/></svg>

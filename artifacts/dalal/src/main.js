@@ -1,10 +1,12 @@
 const slides = [...document.querySelectorAll('.slide')];
-const labels = ['Hello', 'About', 'Education', 'Courses', 'Skills', 'Languages', 'Hobbies', 'Contact'];
+const labels = ['Home', 'About me', 'Education', 'Courses', 'Skills', 'Languages', 'Hobbies', 'Contact'];
+const sectionLinks = [...document.querySelectorAll('[data-section]')];
+const sideMenu = document.getElementById('side-menu');
+const menuToggle = document.getElementById('menu-toggle');
 const announce = document.getElementById('announce');
 const snow = document.querySelector('.snow');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let current = -1;
-let snowIsOn = false;
 
 function setSnow(on) {
   snow.innerHTML = '';
@@ -21,10 +23,31 @@ function setSnow(on) {
   }
 }
 
-function go(i, focus = false) {
-  const section = slides[Math.max(0, Math.min(slides.length - 1, i))];
-  section.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
-  history.replaceState(null, '', '#' + section.id);
+function go(i, focus = false, updateUrl = true, scroll = true) {
+  const index = Math.max(0, Math.min(slides.length - 1, i));
+  const section = slides[index];
+  slides.forEach((slide, slideIndex) => {
+    const active = slideIndex === index;
+    slide.hidden = !active;
+    slide.classList.toggle('active', active);
+    slide.setAttribute('aria-hidden', String(!active));
+    if ('inert' in slide) slide.inert = !active;
+  });
+  sectionLinks.forEach((link, linkIndex) => {
+    if (linkIndex === index) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  announce.textContent = `Section ${index + 1} of 8: ${labels[index]}`;
+  setSnow(index === 6);
+  if (scroll) window.scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
+  else {
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
+  if (updateUrl) history.replaceState(null, '', '#' + section.id);
+  current = index;
+  sideMenu.classList.remove('open');
+  menuToggle.setAttribute('aria-expanded', 'false');
   if (focus) {
     const heading = section.querySelector('h1,h2');
     heading.setAttribute('tabindex', '-1');
@@ -35,48 +58,23 @@ function go(i, focus = false) {
 document.querySelectorAll('[data-go]').forEach(el =>
   el.addEventListener('click', e => { e.preventDefault(); go(Number(el.dataset.go), true); }));
 
-function updateCurrentSection() {
-  const center = window.innerHeight / 2;
-  const currentSection = slides
-    .map(section => {
-      const bounds = section.getBoundingClientRect();
-      const distance = center < bounds.top ? bounds.top - center
-        : center > bounds.bottom ? center - bounds.bottom : 0;
-      return { section, bounds, distance };
-    })
-    .sort((a, b) => a.distance - b.distance)[0];
-  if (!currentSection) return;
+sectionLinks.forEach(link => link.addEventListener('click', event => {
+  event.preventDefault();
+  go(Number(link.dataset.section), true);
+}));
 
-  const index = slides.indexOf(currentSection.section);
-  slides.forEach(section => section.classList.toggle('active', section === currentSection.section));
-  if (index !== current) {
-    current = index;
-    announce.textContent = `Section ${index + 1} of 8: ${labels[index]}`;
-  }
-  const shouldSnow = currentSection.section.id === 'hobbies'
-    && currentSection.bounds.bottom > 0
-    && currentSection.bounds.top < window.innerHeight;
-  if (shouldSnow !== snowIsOn) {
-    snowIsOn = shouldSnow;
-    setSnow(shouldSnow);
-  }
-}
+menuToggle.addEventListener('click', () => {
+  const isOpen = sideMenu.classList.toggle('open');
+  menuToggle.setAttribute('aria-expanded', String(isOpen));
+});
 
-let updateScheduled = false;
-function scheduleSectionUpdate() {
-  if (updateScheduled) return;
-  updateScheduled = true;
-  requestAnimationFrame(() => {
-    updateScheduled = false;
-    updateCurrentSection();
-  });
-}
-window.addEventListener('scroll', scheduleSectionUpdate, { passive: true });
-window.addEventListener('resize', scheduleSectionUpdate);
-updateCurrentSection();
-
-const initialSection = slides.find(section => '#' + section.id === location.hash);
-if (initialSection) requestAnimationFrame(() => initialSection.scrollIntoView({ behavior: 'auto', block: 'start' }));
+document.addEventListener('keydown', event => {
+  if (event.target.closest('input,textarea,button')) return;
+  if (event.key === 'ArrowRight') go(current + 1);
+  else if (event.key === 'ArrowLeft') go(current - 1);
+  else if (event.key === 'Home') go(0);
+  else if (event.key === 'End') go(slides.length - 1);
+});
 
 // Skill tap bounce
 document.querySelectorAll('.skills li').forEach(li => {
@@ -124,4 +122,5 @@ document.getElementById('copy').addEventListener('click', async () => {
 });
 
 const start = slides.findIndex(s => '#' + s.id === location.hash);
-go(start < 0 ? 0 : start);
+history.scrollRestoration = 'manual';
+go(start < 0 ? 0 : start, false, false, false);
