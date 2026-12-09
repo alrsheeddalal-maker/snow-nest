@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/snow-nest/"
+title = "Snow Nest"
+description = "A cozy, polished ski ticket storefront for Gulf travelers, with resort discovery, ticket day options, and a responsive cart experience."
+version = "1.0.0"
+id = "artifacts/snow-nest"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/snow-nest/" ]
+localPort = 25318
+
+[services.development]
+run = "pnpm --filter @workspace/snow-nest run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/snow-nest", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/snow-nest/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25318"
+BASE_PATH = "/snow-nest/"
