@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, ChevronRight, Menu, Minus, Plus, Search, ShoppingBag, Snowflake, Trash2, X } from 'lucide-react';
+import WeatherSection from './components/weather-section';
 
 type Category = 'Jackets' | 'Pants' | 'Gloves' | 'Goggles' | 'Helmets' | 'Boots' | 'Skis';
 type Product = { id: string; name: string; category: Category; price: number; color: string; detail: string };
@@ -79,7 +80,7 @@ function App() {
     <header className="site-header">
       <a className="brand" href="#home" aria-label="Snow Nest home" data-testid="link-home-logo" onClick={closeMenu}><span className="brand-mark" aria-hidden="true">N<Snowflake className="brand-flake" /></span><span>snow nest</span></a>
       <nav className={`nav-links${menuOpen ? ' is-visible' : ''}`} aria-label="Main navigation" data-testid="navigation-main">
-        <a href="#home" data-testid="link-home" onClick={closeMenu}>Home</a><a href="#shop" data-testid="link-shop" onClick={closeMenu}>Shop gear</a><a href="#about" data-testid="link-about" onClick={closeMenu}>Our approach</a><a href="#contact" data-testid="link-contact" onClick={closeMenu}>Contact</a>
+        <a href="#home" data-testid="link-home" onClick={closeMenu}>Home</a><a href="#weather" data-testid="link-weather" onClick={closeMenu}>Weather</a><a href="#shop" data-testid="link-shop" onClick={closeMenu}>Shop gear</a><a href="#about" data-testid="link-about" onClick={closeMenu}>Our approach</a><a href="#contact" data-testid="link-contact" onClick={closeMenu}>Contact</a>
       </nav>
       <div className="header-actions">
         <button className="cart-trigger" type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`} data-testid="button-open-cart"><ShoppingBag size={16} strokeWidth={1.8} /><span>Your bag</span><span className="cart-count" data-testid="text-cart-count">{cartCount}</span></button>
@@ -92,6 +93,7 @@ function App() {
         <div className="hero-content"><div className="eyebrow">A little closer to the mountains</div><h1>Your cozy start<br />to the slopes</h1><p>Thoughtful layers and mountain-ready essentials for the days you’ll remember long after the snow melts.</p><a className="primary-button" href="#shop" data-testid="button-shop-now">Shop now <ArrowRight size={16} /></a></div>
         <span className="hero-note">Good gear · Great mountain days</span>
       </section>
+      <WeatherSection />
       <section className="section-shell" id="shop">
         <div className="section-heading"><div><div className="section-kicker">Made for the mountain</div><h2>Gear up for<br />your kind of winter.</h2></div><p className="section-intro">The useful, lovely things that make a snow day feel like yours. Start with the essentials; stay for the fresh air.</p></div>
         <div className="search-row" id="gear">
