@@ -79,6 +79,10 @@ button { cursor: pointer; }
 .advisor-result { margin-top: 22px; padding: 19px 20px; border-left: 3px solid var(--blue); border-radius: 2px 6px 6px 2px; background: #f6fafc; }
 .advisor-result-label { margin: 0 0 10px; }
 .advisor-response { margin: 0; color: #43536b; font-size: 12px; line-height: 1.85; white-space: pre-line; }
+.advisor-snowfall-reason { margin-top: 13px; padding: 13px 15px; border-radius: 5px; background: white; }
+.advisor-snowfall-label { display: flex; align-items: center; gap: 7px; margin: 0 0 6px; color: var(--navy); font-size: 10px; font-weight: 700; }
+.advisor-snowfall-label svg { color: #77b7d8; }
+.advisor-snowfall-reason > p:last-child { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.8; overflow-wrap: anywhere; }
 .advisor-product-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
 .advisor-product-links a { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #dce8ee; border-radius: 30px; padding: 9px 12px; color: var(--burgundy); background: white; font-size: 10px; font-weight: 700; transition: border-color .2s ease, transform .2s ease; }
 .advisor-product-links a:hover { border-color: var(--blue); transform: translateY(-1px); }
@@ -208,6 +212,7 @@ button { cursor: pointer; }
  .advisor-top { align-items: flex-start; flex-direction: column; gap: 17px; }
  .advisor-button { width: 100%; min-height: 49px; }
  .advisor-result { padding: 16px 15px; }
+ .advisor-snowfall-reason { padding: 12px; }
  .advisor-product-links { gap: 7px; }
  .advisor-product-links a { font-size: 9px; padding: 9px 10px; }
  .section-heading { display: block; margin-bottom: 23px; }

@@ -43,8 +43,10 @@ export const AskSkiAdvisorBody = zod.object({
 
 
 
+
 export const AskSkiAdvisorResponse = zod.object({
   "recommendation": zod.string().min(1),
+  "reason": zod.string().min(1),
   "products": zod.array(zod.object({
   "id": zod.enum(['cloudline-shell', 'alpine-down', 'ridge-pant', 'first-chair-gloves', 'bluebird-goggles', 'summit-helmet', 'snow-day-boots', 'little-alps-skis']),
   "name": zod.string()

@@ -89,6 +89,8 @@ export interface SkiAdvisorProduct {
 export interface SkiAdvisorResponse {
   /** @minLength 1 */
   recommendation: string;
+  /** @minLength 1 */
+  reason: string;
   products: SkiAdvisorProduct[];
 }
 

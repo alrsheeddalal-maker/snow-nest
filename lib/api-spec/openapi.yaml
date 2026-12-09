@@ -130,12 +130,16 @@ components:
         recommendation:
           type: string
           minLength: 1
+        reason:
+          type: string
+          minLength: 1
         products:
           type: array
           items:
             $ref: "#/components/schemas/SkiAdvisorProduct"
       required:
         - recommendation
+        - reason
         - products
     SkiAdvisorProduct:
       type: object

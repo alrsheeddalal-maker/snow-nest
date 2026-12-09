@@ -189,7 +189,7 @@ function WeatherSection({ onProductClick }: { onProductClick: (productId: string
                   <>
                     <div className="weather-temperature">{Math.round(reading.temperature)}<span>°C</span></div>
                     <p className="weather-condition">{weatherDescription(reading.weatherCode)}</p>
-                    <div className="weather-snow"><CloudSnow size={15} aria-hidden="true" /><span>Snowfall</span><strong>{reading.snowfall.toLocaleString(undefined, { maximumFractionDigits: 1 })} cm</strong></div>
+                    <div className="weather-snow"><CloudSnow size={15} aria-hidden="true" /><span>Snowfall</span><strong>{reading.snowfall.toLocaleString(undefined, { maximumFractionDigits: 2 })} cm</strong></div>
                   </>
                 ) : state.status === 'loading' ? (
                   <p className="weather-message" role="status">Loading weather…</p>
@@ -227,6 +227,10 @@ function WeatherSection({ onProductClick }: { onProductClick: (productId: string
             <div className="advisor-result" role="status" data-testid="panel-ski-advisor-result">
               <p className="advisor-result-label"><Sparkles size={14} aria-hidden="true" /> Your mountain match</p>
               <p className="advisor-response">{advisorResult.recommendation}</p>
+              <div className="advisor-snowfall-reason">
+                <p className="advisor-snowfall-label"><CloudSnow size={14} aria-hidden="true" /> Why this pick</p>
+                <p>{advisorResult.reason}</p>
+              </div>
               <div className="advisor-product-links">
                 {advisorResult.products.length > 0
                   ? advisorResult.products.map((product) => (
