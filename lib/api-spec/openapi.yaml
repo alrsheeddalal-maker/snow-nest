@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: ski-advisor
+    description: Snow Nest AI ski advice
 paths:
   /healthz:
     get:
@@ -24,6 +26,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /ski-advisor:
+    post:
+      operationId: askSkiAdvisor
+      tags: [ski-advisor]
+      summary: Get a ski recommendation from current resort weather
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SkiAdvisorRequest"
+      responses:
+        "200":
+          description: Ski advice and matching Snow Nest products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkiAdvisorResponse"
+        "400":
+          description: Invalid resort weather data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkiAdvisorError"
+        "401":
+          description: The server-side OpenRouter key is unavailable or rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkiAdvisorError"
+        "429":
+          description: OpenRouter rate limit reached
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkiAdvisorError"
+        "502":
+          description: The AI service is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkiAdvisorError"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +77,94 @@ components:
           type: string
       required:
         - status
+    SkiAdvisorRequest:
+      type: object
+      properties:
+        resorts:
+          type: array
+          minItems: 5
+          maxItems: 5
+          uniqueItems: true
+          items:
+            $ref: "#/components/schemas/SkiAdvisorResortWeather"
+      required:
+        - resorts
+    SkiAdvisorResortWeather:
+      type: object
+      properties:
+        name:
+          type: string
+          enum: [Courchevel, Zermatt, Chamonix, St. Moritz, Kitzbühel]
+        temperatureCelsius:
+          type: [number, "null"]
+          minimum: -80
+          maximum: 60
+        condition:
+          type: [string, "null"]
+          enum:
+            - Clear sky
+            - Mostly clear
+            - Partly cloudy
+            - Overcast
+            - Foggy
+            - Drizzle
+            - Rain
+            - Snowfall
+            - Rain showers
+            - Snow showers
+            - Thunderstorm
+            - Mountain conditions
+            - null
+        snowfallCm:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 100
+      required:
+        - name
+        - temperatureCelsius
+        - condition
+        - snowfallCm
+    SkiAdvisorResponse:
+      type: object
+      properties:
+        recommendation:
+          type: string
+          minLength: 1
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkiAdvisorProduct"
+      required:
+        - recommendation
+        - products
+    SkiAdvisorProduct:
+      type: object
+      properties:
+        id:
+          type: string
+          enum:
+            - cloudline-shell
+            - alpine-down
+            - ridge-pant
+            - first-chair-gloves
+            - bluebird-goggles
+            - summit-helmet
+            - snow-day-boots
+            - little-alps-skis
+        name:
+          type: string
+      required:
+        - id
+        - name
+    SkiAdvisorError:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+          enum: [invalid_weather, missing_key, unauthorized, rate_limited, unavailable]
+      required:
+        - error
+        - code
 

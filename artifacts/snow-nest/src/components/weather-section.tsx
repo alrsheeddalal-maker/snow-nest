@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Cloud, CloudSnow, Sun } from 'lucide-react';
+import { askSkiAdvisor, type SkiAdvisorRequest, type SkiAdvisorResponse, type SkiAdvisorResortWeather } from '@workspace/api-client-react';
+import { ArrowRight, Cloud, CloudSnow, LoaderCircle, Sparkles, Sun } from 'lucide-react';
 
 const resorts = [
   { name: 'Courchevel', latitude: 45.415, longitude: 6.634 },
@@ -62,7 +63,7 @@ async function fetchResortWeather(
   };
 }
 
-function weatherDescription(code: number) {
+function weatherDescription(code: number): Exclude<SkiAdvisorResortWeather['condition'], null> {
   if (code === 0) return 'Clear sky';
   if (code === 1) return 'Mostly clear';
   if (code === 2) return 'Partly cloudy';
@@ -77,10 +78,22 @@ function weatherDescription(code: number) {
   return 'Mountain conditions';
 }
 
-function WeatherSection() {
+function advisorErrorMessage(error: unknown) {
+  const status = typeof error === 'object' && error !== null && 'status' in error
+    ? (error as { status?: unknown }).status
+    : undefined;
+  if (status === 429) return 'Too many requests, please try again in a minute';
+  if (status === 401) return 'AI key problem';
+  return 'The Ski Advisor is taking a little break. Please try again soon.';
+}
+
+function WeatherSection({ onProductClick }: { onProductClick: (productId: string) => void }) {
   const [weather, setWeather] = useState<Record<string, WeatherState>>(() =>
     Object.fromEntries(resorts.map(({ name }) => [name, { status: 'loading' }])),
   );
+  const [isAdvisorLoading, setIsAdvisorLoading] = useState(false);
+  const [advisorResult, setAdvisorResult] = useState<SkiAdvisorResponse | null>(null);
+  const [advisorError, setAdvisorError] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -108,6 +121,39 @@ function WeatherSection() {
       window.clearInterval(intervalId);
     };
   }, []);
+
+  const weatherSettled = resorts.every((resort) => weather[resort.name]?.status !== 'loading');
+  const hasWeather = resorts.some((resort) => weather[resort.name]?.status === 'ready');
+
+  async function askAdvisor() {
+    if (!weatherSettled || !hasWeather || isAdvisorLoading) return;
+    setIsAdvisorLoading(true);
+    setAdvisorError('');
+    setAdvisorResult(null);
+
+    const request: SkiAdvisorRequest = {
+      resorts: resorts.map((resort) => {
+        const state = weather[resort.name];
+        if (state?.status !== 'ready') {
+          return { name: resort.name, temperatureCelsius: null, condition: null, snowfallCm: null };
+        }
+        return {
+          name: resort.name,
+          temperatureCelsius: state.reading.temperature,
+          condition: weatherDescription(state.reading.weatherCode),
+          snowfallCm: state.reading.snowfall,
+        };
+      }),
+    };
+
+    try {
+      setAdvisorResult(await askSkiAdvisor(request));
+    } catch (error) {
+      setAdvisorError(advisorErrorMessage(error));
+    } finally {
+      setIsAdvisorLoading(false);
+    }
+  }
 
   return (
     <section className="weather-section" id="weather" aria-labelledby="weather-title">
@@ -155,6 +201,49 @@ function WeatherSection() {
           })}
         </div>
         <p className="weather-attribution">Weather data from Open-Meteo</p>
+        <div className="ski-advisor" aria-labelledby="ski-advisor-title">
+          <div className="advisor-top">
+            <div className="advisor-copy">
+              <div className="advisor-kicker"><Sparkles size={14} aria-hidden="true" /> A little help choosing</div>
+              <h3 id="ski-advisor-title">Meet your Ski Advisor</h3>
+              <p>Get a friendly resort pick and gear tips based on today’s weather.</p>
+            </div>
+            <button
+              className="primary-button advisor-button"
+              type="button"
+              onClick={() => void askAdvisor()}
+              disabled={!weatherSettled || !hasWeather || isAdvisorLoading}
+              aria-busy={isAdvisorLoading}
+              data-testid="button-ask-ski-advisor"
+            >
+              {isAdvisorLoading
+                ? <><LoaderCircle className="advisor-spinner" size={17} aria-hidden="true" /><span>Checking the slopes...</span></>
+                : <><Sparkles size={16} aria-hidden="true" /><span>Ask the Ski Advisor</span></>}
+            </button>
+          </div>
+          {weatherSettled && !hasWeather && <p className="advisor-error" role="status">Current resort weather is unavailable right now. Please try again later.</p>}
+          {advisorError && <p className="advisor-error" role="alert" data-testid="text-ski-advisor-error">{advisorError}</p>}
+          {advisorResult && (
+            <div className="advisor-result" role="status" data-testid="panel-ski-advisor-result">
+              <p className="advisor-result-label"><Sparkles size={14} aria-hidden="true" /> Your mountain match</p>
+              <p className="advisor-response">{advisorResult.recommendation}</p>
+              <div className="advisor-product-links">
+                {advisorResult.products.length > 0
+                  ? advisorResult.products.map((product) => (
+                    <a
+                      href={`#product-${product.id}`}
+                      key={product.id}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        onProductClick(product.id);
+                      }}
+                    >{product.name}<ArrowRight size={14} aria-hidden="true" /></a>
+                  ))
+                  : <a href="#shop">Browse Snow Nest ski gear<ArrowRight size={14} aria-hidden="true" /></a>}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

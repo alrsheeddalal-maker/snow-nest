@@ -63,6 +63,26 @@ button { cursor: pointer; }
 .weather-snow strong { margin-left: auto; color: var(--navy); font-size: 10px; }
 .weather-message { min-height: 90px; margin: 0; display: flex; align-items: center; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .weather-attribution { margin: 16px 0 0; color: #8190a0; text-align: right; font-size: 9px; }
+.ski-advisor { margin-top: 24px; padding: 25px 28px; border: 1px solid #e1ebf0; border-radius: 8px; background: white; box-shadow: 0 10px 28px rgba(27,42,74,.045); }
+.advisor-top { display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+.advisor-copy { min-width: 0; }
+.advisor-kicker, .advisor-result-label { display: flex; align-items: center; gap: 7px; color: var(--burgundy); font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.advisor-kicker svg, .advisor-result-label svg { color: var(--blue); }
+.advisor-copy h3 { margin: 10px 0 6px; font-size: clamp(20px, 2.5vw, 27px); letter-spacing: -.055em; font-weight: 600; }
+.advisor-copy p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.advisor-button { flex: 0 0 auto; gap: 9px; min-height: 47px; border-radius: 4px; letter-spacing: .06em; }
+.advisor-button:disabled { background: #aebbc5; cursor: not-allowed; transform: none; }
+.advisor-button:disabled:hover { background: #aebbc5; }
+.advisor-spinner { animation: advisor-spin .9s linear infinite; }
+@keyframes advisor-spin { to { transform: rotate(360deg); } }
+.advisor-error { margin: 18px 0 0; color: var(--burgundy); font-size: 11px; line-height: 1.6; }
+.advisor-result { margin-top: 22px; padding: 19px 20px; border-left: 3px solid var(--blue); border-radius: 2px 6px 6px 2px; background: #f6fafc; }
+.advisor-result-label { margin: 0 0 10px; }
+.advisor-response { margin: 0; color: #43536b; font-size: 12px; line-height: 1.85; white-space: pre-line; }
+.advisor-product-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.advisor-product-links a { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #dce8ee; border-radius: 30px; padding: 9px 12px; color: var(--burgundy); background: white; font-size: 10px; font-weight: 700; transition: border-color .2s ease, transform .2s ease; }
+.advisor-product-links a:hover { border-color: var(--blue); transform: translateY(-1px); }
+.advisor-product-links a:focus-visible, .advisor-button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .section-shell { max-width: 1320px; margin: auto; padding: 104px 6.2% 112px; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 34px; }
 .section-kicker { color: var(--burgundy); text-transform: uppercase; font-size: 10px; font-weight: 700; letter-spacing: .18em; }
@@ -184,6 +204,12 @@ button { cursor: pointer; }
  .weather-snow { gap: 5px; font-size: 8px; }
  .weather-snow strong { font-size: 9px; }
  .weather-attribution { text-align: left; }
+ .ski-advisor { margin-top: 21px; padding: 21px 17px; }
+ .advisor-top { align-items: flex-start; flex-direction: column; gap: 17px; }
+ .advisor-button { width: 100%; min-height: 49px; }
+ .advisor-result { padding: 16px 15px; }
+ .advisor-product-links { gap: 7px; }
+ .advisor-product-links a { font-size: 9px; padding: 9px 10px; }
  .section-heading { display: block; margin-bottom: 23px; }
  .section-intro { margin-top: 17px; }
  .search-row { align-items: stretch; flex-direction: column; gap: 12px; }

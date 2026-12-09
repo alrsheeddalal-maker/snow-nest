@@ -93,7 +93,16 @@ function App() {
         <div className="hero-content"><div className="eyebrow">A little closer to the mountains</div><h1>Your cozy start<br />to the slopes</h1><p>Thoughtful layers and mountain-ready essentials for the days you’ll remember long after the snow melts.</p><a className="primary-button" href="#shop" data-testid="button-shop-now">Shop now <ArrowRight size={16} /></a></div>
         <span className="hero-note">Good gear · Great mountain days</span>
       </section>
-      <WeatherSection />
+      <WeatherSection onProductClick={(productId) => {
+        setFilter('All');
+        window.setTimeout(() => {
+          const product = document.getElementById(`product-${productId}`);
+          if (product) {
+            window.history.replaceState(null, '', `#product-${productId}`);
+            product.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 0);
+      }} />
       <section className="section-shell" id="shop">
         <div className="section-heading"><div><div className="section-kicker">Made for the mountain</div><h2>Gear up for<br />your kind of winter.</h2></div><p className="section-intro">The useful, lovely things that make a snow day feel like yours. Start with the essentials; stay for the fresh air.</p></div>
         <div className="search-row" id="gear">
@@ -104,7 +113,7 @@ function App() {
           {categories.map((category) => <button type="button" key={category} className={`filter-chip${filter === category ? ' is-active' : ''}`} aria-pressed={filter === category} onClick={() => setFilter(category)} data-testid={`button-filter-${category.toLowerCase()}`}>{category}</button>)}
         </div>
         <div className="ticket-grid" data-testid="grid-products">
-          {filtered.map((product) => <article className="ticket-card" key={product.id} data-testid={`card-product-${product.id}`}>
+          {filtered.map((product) => <article id={`product-${product.id}`} className="ticket-card" key={product.id} data-testid={`card-product-${product.id}`}>
             <div className="ticket-image-wrap product-image-wrap"><ProductArt product={product} /><span className="ticket-tag">{product.category}</span></div>
             <div className="ticket-body"><div className="ticket-location"><Snowflake size={12} />{product.detail}</div><h3 data-testid={`text-product-name-${product.id}`}>{product.name}</h3><div className="ticket-meta"><span className="day-count">{product.category} · Demo</span><span className="price" data-testid={`text-price-${product.id}`}>{formatKwd(product.price)}</span></div>
               <button className="add-button" type="button" onClick={() => addToCart(product)} aria-label={`Add ${product.name} to cart`} data-testid={`button-add-${product.id}`}>{addedId === product.id ? <><span>Added to your bag</span><Check size={16} /></> : <><span>Add to cart</span><Plus size={16} /></>}</button>
