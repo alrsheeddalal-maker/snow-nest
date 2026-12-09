@@ -1,1 +1,1 @@
-- [Lightweight website scope](website-scope.md) — Keep the personal site client-only, using HTML, CSS and JavaScript without a backend or database.
+- [Snow Nest imagery](snow-nest-images.md) — Use direct Unsplash URLs or simple placeholders; never use image search.
