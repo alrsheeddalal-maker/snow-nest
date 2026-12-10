@@ -5,9 +5,13 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { SkiAdvisorProductId } from './skiAdvisorProductId';
 
 export interface SkiAdvisorProduct {
-  id: SkiAdvisorProductId;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /** @minLength 1 */
   name: string;
 }

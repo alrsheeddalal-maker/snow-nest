@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: products
+    description: Snow Nest product catalog
   - name: ski-advisor
     description: Snow Nest AI ski advice
 paths:
@@ -26,6 +28,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List active products from the Snow Nest catalog
+      responses:
+        "200":
+          description: Active products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductList"
+        "503":
+          description: The Supabase product catalog is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductCatalogError"
   /ski-advisor:
     post:
       operationId: askSkiAdvisor
@@ -77,6 +97,47 @@ components:
           type: string
       required:
         - status
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 100
+        name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        category:
+          type: string
+          enum: [Jackets, Pants, Gloves, Goggles, Helmets, Boots, Skis]
+        price:
+          type: number
+          minimum: 0
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        detail:
+          type: string
+          maxLength: 240
+      required:
+        - id
+        - name
+        - category
+        - price
+        - color
+        - detail
+    ProductList:
+      type: array
+      items:
+        $ref: "#/components/schemas/Product"
+    ProductCatalogError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
     SkiAdvisorRequest:
       type: object
       properties:
@@ -146,17 +207,11 @@ components:
       properties:
         id:
           type: string
-          enum:
-            - cloudline-shell
-            - alpine-down
-            - ridge-pant
-            - first-chair-gloves
-            - bluebird-goggles
-            - summit-helmet
-            - snow-day-boots
-            - little-alps-skis
+          minLength: 1
+          maxLength: 100
         name:
           type: string
+          minLength: 1
       required:
         - id
         - name

@@ -7,10 +7,13 @@
  */
 
 export * from './healthStatus';
+export * from './product';
+export * from './productCatalogError';
+export * from './productCategory';
+export * from './productList';
 export * from './skiAdvisorError';
 export * from './skiAdvisorErrorCode';
 export * from './skiAdvisorProduct';
-export * from './skiAdvisorProductId';
 export * from './skiAdvisorRequest';
 export * from './skiAdvisorResortWeather';
 export * from './skiAdvisorResortWeatherCondition';

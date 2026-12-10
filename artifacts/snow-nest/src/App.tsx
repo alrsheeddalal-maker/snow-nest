@@ -1,21 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronRight, Menu, Minus, Plus, Search, ShoppingBag, Snowflake, Trash2, X } from 'lucide-react';
+import { useListProducts } from '@workspace/api-client-react';
+import { ArrowRight, Check, ChevronRight, Menu, Minus, Plus, RefreshCw, Search, ShoppingBag, Snowflake, Trash2, X } from 'lucide-react';
 import WeatherSection from './components/weather-section';
 
 type Category = 'Jackets' | 'Pants' | 'Gloves' | 'Goggles' | 'Helmets' | 'Boots' | 'Skis';
 type Product = { id: string; name: string; category: Category; price: number; color: string; detail: string };
 type CartLine = { id: string; quantity: number };
 
-const products: Product[] = [
-  { id: 'cloudline-shell', name: 'Cloudline Shell Jacket', category: 'Jackets', price: 68.5, color: '#9bcde4', detail: 'Storm-ready, softly lined' },
-  { id: 'alpine-down', name: 'Alpine Down Jacket', category: 'Jackets', price: 84.75, color: '#c3d9e8', detail: 'Warmth for quiet chairlifts' },
-  { id: 'ridge-pant', name: 'Ridge Insulated Pants', category: 'Pants', price: 47.25, color: '#a5b8ce', detail: 'Easy movement, dry finish' },
-  { id: 'first-chair-gloves', name: 'First Chair Gloves', category: 'Gloves', price: 18.9, color: '#d0b4b5', detail: 'Soft fleece, sure grip' },
-  { id: 'bluebird-goggles', name: 'Bluebird Goggles', category: 'Goggles', price: 26.4, color: '#8ec9e8', detail: 'Wide-view mirrored lens' },
-  { id: 'summit-helmet', name: 'Summit MIPS Helmet', category: 'Helmets', price: 39.8, color: '#d9e8ef', detail: 'Lightweight, snug fit' },
-  { id: 'snow-day-boots', name: 'Snow Day Boots', category: 'Boots', price: 56.25, color: '#c7d4e0', detail: 'All-day comfort and control' },
-  { id: 'little-alps-skis', name: 'Little Alps All-Mountain Skis', category: 'Skis', price: 112.0, color: '#b1d8e9', detail: 'A steady turn, wherever you roam' },
-];
 const categories = ['All', 'Jackets', 'Pants', 'Gloves', 'Goggles', 'Helmets', 'Boots', 'Skis'] as const;
 type Filter = typeof categories[number];
 const CART_KEY = 'snow-nest-gear-cart-v2';
@@ -23,7 +14,7 @@ function readCart(): CartLine[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((line): line is CartLine => typeof line?.id === 'string' && Number.isInteger(line?.quantity) && line.quantity > 0 && products.some((product) => product.id === line.id));
+    return parsed.filter((line): line is CartLine => typeof line?.id === 'string' && Number.isInteger(line?.quantity) && line.quantity > 0);
   } catch { return []; }
 }
 const formatKwd = (amount: number) => `KWD ${amount.toFixed(2)}`;
@@ -43,6 +34,8 @@ function ProductArt({ product }: { product: Product }) {
 }
 
 function App() {
+  const productQuery = useListProducts({ query: { staleTime: 60_000 } });
+  const products = productQuery.data ?? [];
   const [cart, setCart] = useState<CartLine[]>(readCart);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('All');
@@ -62,6 +55,7 @@ function App() {
   }, [filter, search]);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + (products.find((product) => product.id === item.id)?.price || 0) * item.quantity, 0);
+  const cartTotal = productQuery.data && cart.every((item) => products.some((product) => product.id === item.id)) ? formatKwd(total) : '—';
   function addToCart(product: Product) {
     setCart((current) => {
       const existing = current.find((line) => line.id === product.id);
@@ -107,36 +101,39 @@ function App() {
         <div className="section-heading"><div><div className="section-kicker">Made for the mountain</div><h2>Gear up for<br />your kind of winter.</h2></div><p className="section-intro">The useful, lovely things that make a snow day feel like yours. Start with the essentials; stay for the fresh air.</p></div>
         <div className="search-row" id="gear">
           <label className="search-box"><Search size={17} aria-hidden="true" /><input type="search" placeholder="Search gear by name or type" value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search ski gear by name or category" data-testid="input-product-search" /></label>
-          <div className="sample-note" data-testid="text-sample-pricing-note">Demo guide prices in KWD only. No live inventory or sales.</div>
+          <div className="sample-note" data-testid="text-sample-pricing-note">Catalog prices in KWD. No live inventory or sales.</div>
         </div>
         <div className="filter-row" role="group" aria-label="Filter products by category" data-testid="filters-products">
           {categories.map((category) => <button type="button" key={category} className={`filter-chip${filter === category ? ' is-active' : ''}`} aria-pressed={filter === category} onClick={() => setFilter(category)} data-testid={`button-filter-${category.toLowerCase()}`}>{category}</button>)}
         </div>
-        <div className="ticket-grid" data-testid="grid-products">
-          {filtered.map((product) => <article id={`product-${product.id}`} className="ticket-card" key={product.id} data-testid={`card-product-${product.id}`}>
-            <div className="ticket-image-wrap product-image-wrap"><ProductArt product={product} /><span className="ticket-tag">{product.category}</span></div>
-            <div className="ticket-body"><div className="ticket-location"><Snowflake size={12} />{product.detail}</div><h3 data-testid={`text-product-name-${product.id}`}>{product.name}</h3><div className="ticket-meta"><span className="day-count">{product.category} · Demo</span><span className="price" data-testid={`text-price-${product.id}`}>{formatKwd(product.price)}</span></div>
-              <button className="add-button" type="button" onClick={() => addToCart(product)} aria-label={`Add ${product.name} to cart`} data-testid={`button-add-${product.id}`}>{addedId === product.id ? <><span>Added to your bag</span><Check size={16} /></> : <><span>Add to cart</span><Plus size={16} /></>}</button>
-            </div>
-          </article>)}
-          {filtered.length === 0 && <div className="no-results" role="status" data-testid="status-no-results"><Search size={24} /><h3>No gear found just yet.</h3><p>Try another name or choose a different category.</p></div>}
-        </div>
+        {productQuery.isLoading ? <div className="catalog-state" role="status" data-testid="status-products-loading">Loading the Snow Nest catalog…</div>
+          : productQuery.isError ? <div className="catalog-state" role="alert" data-testid="status-products-error"><h3>We couldn’t load the gear catalog.</h3><p>Confirm the Supabase product table is set up, then try again.</p><button className="catalog-retry" type="button" onClick={() => void productQuery.refetch()}><RefreshCw size={14} /> Try again</button></div>
+          : products.length === 0 ? <div className="catalog-state" role="status" data-testid="status-products-empty"><h3>The catalog is empty.</h3><p>Add active products to the Snow Nest catalog in Supabase.</p></div>
+          : <div className="ticket-grid" data-testid="grid-products">
+            {filtered.map((product) => <article id={`product-${product.id}`} className="ticket-card" key={product.id} data-testid={`card-product-${product.id}`}>
+              <div className="ticket-image-wrap product-image-wrap"><ProductArt product={product} /><span className="ticket-tag">{product.category}</span></div>
+              <div className="ticket-body"><div className="ticket-location"><Snowflake size={12} />{product.detail}</div><h3 data-testid={`text-product-name-${product.id}`}>{product.name}</h3><div className="ticket-meta"><span className="day-count">{product.category}</span><span className="price" data-testid={`text-price-${product.id}`}>{formatKwd(product.price)}</span></div>
+                <button className="add-button" type="button" onClick={() => addToCart(product)} aria-label={`Add ${product.name} to cart`} data-testid={`button-add-${product.id}`}>{addedId === product.id ? <><span>Added to your bag</span><Check size={16} /></> : <><span>Add to cart</span><Plus size={16} /></>}</button>
+              </div>
+            </article>)}
+            {filtered.length === 0 && <div className="no-results" role="status" data-testid="status-no-results"><Search size={24} /><h3>No gear found just yet.</h3><p>Try another name or choose a different category.</p></div>}
+          </div>}
       </section>
-      <section className="experience-band" id="about"><div className="experience-inner"><div><div className="section-kicker">A softer landing in the Alps</div><h2>Good gear. More time<br />for the good part.</h2><p>Snow Nest is a small, thoughtful edit of ski-day essentials for Gulf travelers dreaming of winter. Browse demo gear and sample prices, then make room for the part that matters: being out there together.</p></div><div className="experience-stamp" aria-label="Made for mountain days">Made for<br />mountain<br />days <Snowflake size={19} /></div></div></section>
+      <section className="experience-band" id="about"><div className="experience-inner"><div><div className="section-kicker">A softer landing in the Alps</div><h2>Good gear. More time<br />for the good part.</h2><p>Snow Nest is a small, thoughtful edit of ski-day essentials for Gulf travelers dreaming of winter. Browse curated gear and catalog prices, then make room for the part that matters: being out there together.</p></div><div className="experience-stamp" aria-label="Made for mountain days">Made for<br />mountain<br />days <Snowflake size={19} /></div></div></section>
       <section className="contact-section" id="contact"><div><div className="section-kicker">Need a hand choosing?</div><h2>We’re just a note away.</h2><p className="contact-note">Demo contact address — not a monitored shop inbox.</p></div><a className="contact-link" href="mailto:hello@snownest.example" data-testid="link-contact-email">hello@snownest.example <ArrowRight size={16} /></a></section>
     </main>
-    <footer className="site-footer"><div className="footer-inner"><a className="brand footer-brand" href="#home" data-testid="link-footer-home"><span className="brand-mark" aria-hidden="true">N<Snowflake className="brand-flake" /></span><span>snow nest</span></a><div className="footer-copy">A cozy start to your next Alpine escape.<br /><a href="mailto:hello@snownest.example" data-testid="link-footer-email">hello@snownest.example</a> · Demo contact address and sample KWD prices.</div></div></footer>
+     <footer className="site-footer"><div className="footer-inner"><a className="brand footer-brand" href="#home" data-testid="link-footer-home"><span className="brand-mark" aria-hidden="true">N<Snowflake className="brand-flake" /></span><span>snow nest</span></a><div className="footer-copy">A cozy start to your next Alpine escape.<br /><a href="mailto:hello@snownest.example" data-testid="link-footer-email">hello@snownest.example</a> · Catalog prices in KWD; checkout is not available.</div></div></footer>
     <div className={`cart-overlay${cartOpen ? ' is-open' : ''}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }} data-testid="cart-overlay">
       <aside className="cart-drawer" role="dialog" aria-modal="true" aria-label="Your cart" data-testid="panel-cart">
         <div className="cart-head"><h2>Your bag <span className="cart-count" data-testid="text-cart-count-drawer">{cartCount}</span></h2><button className="icon-button" type="button" aria-label="Close cart" onClick={() => setCartOpen(false)} data-testid="button-close-cart"><X size={18} /></button></div>
         {cart.length === 0 ? <div className="cart-empty" data-testid="status-cart-empty"><ShoppingBag size={34} strokeWidth={1.4} /><h3>Your mountain day starts here.</h3><p>Your bag is empty. Choose a gear essential and we’ll keep it here for you.</p><button type="button" className="primary-button" onClick={() => { setCartOpen(false); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }} data-testid="button-browse-gear">Browse gear <ChevronRight size={15} /></button></div> : <div className="cart-items" data-testid="list-cart-items">
-          {cart.map((line) => { const product = products.find((item) => item.id === line.id); if (!product) return null; return <div className="cart-item" key={line.id} data-testid={`item-cart-${line.id}`}>
-            <div className="cart-thumb"><ProductArt product={product} /></div><div className="cart-item-info"><h3>{product.name}</h3><p>{product.category} · demo guide price</p><div className="cart-item-price">{formatKwd(product.price * line.quantity)}</div></div>
+            {cart.map((line) => { const product = products.find((item) => item.id === line.id); if (!product) return <div className="cart-item" key={line.id} data-testid={`item-cart-${line.id}`}><div className="cart-item-info"><h3>Product temporarily unavailable</h3><p>The live catalog hasn’t returned this item.</p></div><button className="icon-button" type="button" aria-label={`Remove unavailable product ${line.id}`} onClick={() => setCart((current) => current.filter((item) => item.id !== line.id))}><Trash2 size={15} /></button></div>; return <div className="cart-item" key={line.id} data-testid={`item-cart-${line.id}`}>
+             <div className="cart-thumb"><ProductArt product={product} /></div><div className="cart-item-info"><h3>{product.name}</h3><p>{product.category} · catalog price</p><div className="cart-item-price">{formatKwd(product.price * line.quantity)}</div></div>
             <button className="icon-button" type="button" aria-label={`Remove ${product.name}`} onClick={() => setCart((current) => current.filter((item) => item.id !== line.id))} data-testid={`button-remove-${line.id}`}><Trash2 size={15} /></button>
             <div className="quantity-control"><button className="icon-button" type="button" aria-label={`Remove one ${product.name}`} onClick={() => changeQuantity(line.id, -1)} data-testid={`button-decrease-${line.id}`}><Minus size={13} /></button><span data-testid={`text-quantity-${line.id}`}>{line.quantity}</span><button className="icon-button" type="button" aria-label={`Add one ${product.name}`} onClick={() => changeQuantity(line.id, 1)} data-testid={`button-increase-${line.id}`}><Plus size={13} /></button></div>
           </div>; })}
         </div>}
-        {cart.length > 0 && <div className="cart-foot"><div className="cart-total"><span>Demo total</span><span data-testid="text-cart-total">{formatKwd(total)}</span></div><button type="button" className="primary-button" disabled aria-label="Checkout is not available in this demo" data-testid="button-checkout-unavailable">Checkout unavailable in this demo</button><p className="cart-disclaimer">Sample KWD prices only. No order or payment is taken.</p></div>}
+         {cart.length > 0 && <div className="cart-foot"><div className="cart-total"><span>Subtotal</span><span data-testid="text-cart-total">{cartTotal}</span></div><button type="button" className="primary-button" disabled aria-label="Checkout is not available in this demo" data-testid="button-checkout-unavailable">Checkout unavailable in this demo</button><p className="cart-disclaimer">Catalog pricing only. No order or payment is taken.</p></div>}
       </aside>
     </div>
   </div>;

@@ -9,6 +9,45 @@ export interface HealthStatus {
   status: string;
 }
 
+export type ProductCategory = typeof ProductCategory[keyof typeof ProductCategory];
+
+
+export const ProductCategory = {
+  Jackets: 'Jackets',
+  Pants: 'Pants',
+  Gloves: 'Gloves',
+  Goggles: 'Goggles',
+  Helmets: 'Helmets',
+  Boots: 'Boots',
+  Skis: 'Skis',
+} as const;
+
+export interface Product {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  name: string;
+  category: ProductCategory;
+  /** @minimum 0 */
+  price: number;
+  /** @pattern ^#[0-9A-Fa-f]{6}$ */
+  color: string;
+  /** @maxLength 240 */
+  detail: string;
+}
+
+export type ProductList = Product[];
+
+export interface ProductCatalogError {
+  error: string;
+}
+
 export type SkiAdvisorResortWeatherName = typeof SkiAdvisorResortWeatherName[keyof typeof SkiAdvisorResortWeatherName];
 
 
@@ -67,22 +106,13 @@ export interface SkiAdvisorRequest {
   resorts: SkiAdvisorResortWeather[];
 }
 
-export type SkiAdvisorProductId = typeof SkiAdvisorProductId[keyof typeof SkiAdvisorProductId];
-
-
-export const SkiAdvisorProductId = {
-  'cloudline-shell': 'cloudline-shell',
-  'alpine-down': 'alpine-down',
-  'ridge-pant': 'ridge-pant',
-  'first-chair-gloves': 'first-chair-gloves',
-  'bluebird-goggles': 'bluebird-goggles',
-  'summit-helmet': 'summit-helmet',
-  'snow-day-boots': 'snow-day-boots',
-  'little-alps-skis': 'little-alps-skis',
-} as const;
-
 export interface SkiAdvisorProduct {
-  id: SkiAdvisorProductId;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /** @minLength 1 */
   name: string;
 }
 

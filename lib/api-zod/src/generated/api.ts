@@ -18,6 +18,31 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * @summary List active products from the Snow Nest catalog
+ */
+export const listProductsResponseIdMax = 100;
+
+export const listProductsResponseNameMax = 160;
+
+export const listProductsResponsePriceMin = 0;
+
+export const listProductsResponseColorRegExp = new RegExp('^#[0-9A-Fa-f]{6}$');
+export const listProductsResponseDetailMax = 240;
+
+
+
+export const ListProductsResponseItem = zod.object({
+  "id": zod.string().min(1).max(listProductsResponseIdMax),
+  "name": zod.string().min(1).max(listProductsResponseNameMax),
+  "category": zod.enum(['Jackets', 'Pants', 'Gloves', 'Goggles', 'Helmets', 'Boots', 'Skis']),
+  "price": zod.number().min(listProductsResponsePriceMin),
+  "color": zod.string().regex(listProductsResponseColorRegExp),
+  "detail": zod.string().max(listProductsResponseDetailMax)
+})
+export const ListProductsResponse = zod.array(ListProductsResponseItem)
+
+
+/**
  * @summary Get a ski recommendation from current resort weather
  */
 export const askSkiAdvisorBodyResortsItemTemperatureCelsiusMin = -80;
@@ -42,14 +67,17 @@ export const AskSkiAdvisorBody = zod.object({
 
 
 
+export const askSkiAdvisorResponseProductsItemIdMax = 100;
+
+
 
 
 export const AskSkiAdvisorResponse = zod.object({
   "recommendation": zod.string().min(1),
   "reason": zod.string().min(1),
   "products": zod.array(zod.object({
-  "id": zod.enum(['cloudline-shell', 'alpine-down', 'ridge-pant', 'first-chair-gloves', 'bluebird-goggles', 'summit-helmet', 'snow-day-boots', 'little-alps-skis']),
-  "name": zod.string()
+  "id": zod.string().min(1).max(askSkiAdvisorResponseProductsItemIdMax),
+  "name": zod.string().min(1)
 }))
 })
 
