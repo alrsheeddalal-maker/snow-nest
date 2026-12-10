@@ -48,6 +48,16 @@ export interface ProductCatalogError {
   error: string;
 }
 
+export interface SupabaseAuthConfig {
+  url: string;
+  /** @minLength 1 */
+  anonKey: string;
+}
+
+export interface SupabaseAuthConfigError {
+  error: string;
+}
+
 export type SkiAdvisorResortWeatherName = typeof SkiAdvisorResortWeatherName[keyof typeof SkiAdvisorResortWeatherName];
 
 

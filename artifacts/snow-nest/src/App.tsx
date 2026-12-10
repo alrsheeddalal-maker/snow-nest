@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useListProducts } from '@workspace/api-client-react';
 import { ArrowRight, Check, ChevronRight, Menu, Minus, Plus, RefreshCw, Search, ShoppingBag, Snowflake, Trash2, X } from 'lucide-react';
+import AuthControl from './components/auth-control';
 import WeatherSection from './components/weather-section';
 
 type Category = 'Jackets' | 'Pants' | 'Gloves' | 'Goggles' | 'Helmets' | 'Boots' | 'Skis';
@@ -52,7 +53,7 @@ function App() {
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
     return products.filter((product) => (filter === 'All' || product.category === filter) && `${product.name} ${product.category} ${product.detail}`.toLowerCase().includes(query));
-  }, [filter, search]);
+  }, [filter, products, search]);
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + (products.find((product) => product.id === item.id)?.price || 0) * item.quantity, 0);
   const cartTotal = productQuery.data && cart.every((item) => products.some((product) => product.id === item.id)) ? formatKwd(total) : '—';
@@ -77,6 +78,7 @@ function App() {
         <a href="#home" data-testid="link-home" onClick={closeMenu}>Home</a><a href="#weather" data-testid="link-weather" onClick={closeMenu}>Weather</a><a href="#shop" data-testid="link-shop" onClick={closeMenu}>Shop gear</a><a href="#about" data-testid="link-about" onClick={closeMenu}>Our approach</a><a href="#contact" data-testid="link-contact" onClick={closeMenu}>Contact</a>
       </nav>
       <div className="header-actions">
+        <AuthControl />
         <button className="cart-trigger" type="button" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`} data-testid="button-open-cart"><ShoppingBag size={16} strokeWidth={1.8} /><span>Your bag</span><span className="cart-count" data-testid="text-cart-count">{cartCount}</span></button>
         <button className="mobile-menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)} data-testid="button-mobile-menu">{menuOpen ? <X size={21} /> : <Menu size={21} />}</button>
       </div>

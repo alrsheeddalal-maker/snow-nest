@@ -30,7 +30,9 @@ import type {
   ProductList,
   SkiAdvisorError,
   SkiAdvisorRequest,
-  SkiAdvisorResponse
+  SkiAdvisorResponse,
+  SupabaseAuthConfig,
+  SupabaseAuthConfigError
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -251,6 +253,107 @@ export function useListProducts<TData = Awaited<ReturnType<typeof listProducts>>
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getListProductsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetSupabaseAuthConfigUrl = () => {
+
+
+
+
+  return `/api/auth/config`
+}
+
+/**
+ * @summary Get the public Supabase Auth client configuration
+ */
+export const getSupabaseAuthConfig = async ( options?: Parameters<typeof customFetch>[1]): Promise<SupabaseAuthConfig> => {
+
+  return customFetch<SupabaseAuthConfig>(getGetSupabaseAuthConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSupabaseAuthConfigQueryKey = () => {
+    return [
+    `/api/auth/config`
+    ] as const;
+    }
+
+
+export const getGetSupabaseAuthConfigQueryOptions = <TData = Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError = ErrorType<SupabaseAuthConfigError>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSupabaseAuthConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSupabaseAuthConfig>>> = ({ signal }) => getSupabaseAuthConfig({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSupabaseAuthConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getSupabaseAuthConfig>>>
+export type GetSupabaseAuthConfigQueryError = ErrorType<SupabaseAuthConfigError>
+
+
+export function useGetSupabaseAuthConfig<TData = Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError = ErrorType<SupabaseAuthConfigError>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupabaseAuthConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getSupabaseAuthConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupabaseAuthConfig<TData = Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError = ErrorType<SupabaseAuthConfigError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSupabaseAuthConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getSupabaseAuthConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSupabaseAuthConfig<TData = Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError = ErrorType<SupabaseAuthConfigError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the public Supabase Auth client configuration
+ */
+
+export function useGetSupabaseAuthConfig<TData = Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError = ErrorType<SupabaseAuthConfigError>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSupabaseAuthConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSupabaseAuthConfigQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -19,3 +19,5 @@ export * from './skiAdvisorResortWeather';
 export * from './skiAdvisorResortWeatherCondition';
 export * from './skiAdvisorResortWeatherName';
 export * from './skiAdvisorResponse';
+export * from './supabaseAuthConfig';
+export * from './supabaseAuthConfigError';

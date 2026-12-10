@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Public Supabase Auth configuration
   - name: products
     description: Snow Nest product catalog
   - name: ski-advisor
@@ -46,6 +48,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProductCatalogError"
+  /auth/config:
+    get:
+      operationId: getSupabaseAuthConfig
+      tags: [auth]
+      summary: Get the public Supabase Auth client configuration
+      responses:
+        "200":
+          description: Public Supabase project URL and anon key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupabaseAuthConfig"
+        "503":
+          description: Supabase Auth configuration is unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupabaseAuthConfigError"
   /ski-advisor:
     post:
       operationId: askSkiAdvisor
@@ -132,6 +152,25 @@ components:
       items:
         $ref: "#/components/schemas/Product"
     ProductCatalogError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    SupabaseAuthConfig:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        anonKey:
+          type: string
+          minLength: 1
+      required:
+        - url
+        - anonKey
+    SupabaseAuthConfigError:
       type: object
       properties:
         error:

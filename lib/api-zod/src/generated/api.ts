@@ -43,6 +43,18 @@ export const ListProductsResponse = zod.array(ListProductsResponseItem)
 
 
 /**
+ * @summary Get the public Supabase Auth client configuration
+ */
+
+
+
+export const GetSupabaseAuthConfigResponse = zod.object({
+  "url": zod.url(),
+  "anonKey": zod.string().min(1)
+})
+
+
+/**
  * @summary Get a ski recommendation from current resort weather
  */
 export const askSkiAdvisorBodyResortsItemTemperatureCelsiusMin = -80;

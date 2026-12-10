@@ -2,11 +2,13 @@ import { Router, type IRouter } from "express";
 import healthRouter from "./health";
 import productsRouter from "./products";
 import skiAdvisorRouter from "./ski-advisor";
+import supabaseAuthConfigRouter from "./supabase-auth-config";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
 router.use(productsRouter);
+router.use(supabaseAuthConfigRouter);
 router.use(skiAdvisorRouter);
 
 export default router;
